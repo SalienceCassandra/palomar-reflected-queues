@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Optimal fixed tests for reflected queue populations"
+  description: >-
+    How many measurements determine a population's total score after every
+    possible continuation? Consider any finite multiset of histories of
+    length n ≥ 2 with increments in {−1, 0, 1}. Each event starts a fresh
+    queue at zero and applies its increment to every queue in that history,
+    flooring each workload at zero. Add the squared workloads after each
+    event across all histories. Each test appends a common finite integer
+    sequence to a fresh copy of the population and returns the full score.
+    Among test families fixed in advance for each n, the exact minimum is
+    n + 1 when the decoder knows the population size and n + 2 otherwise.
+    Single-event tests attain both minima even though the lower bounds
+    permit continuations of any finite length.
+  authors: ["Cassandra Gustafson"]
+  responsible_maintainers: ["Cassandra Gustafson"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["68R15", "93B07"]
+
+sources:
+  - title: "One-event reconstruction and collective cancellation in reflected queues"
+    authors: ["Cassandra Gustafson"]
+    type: "paper"
+    id: "https://github.com/SalienceCassandra/reflected-queues/blob/main/paper/Queues_Formalized.pdf"
+    location: "Revised preprint, 20 December 2026, §2 and §5, Theorem 4 (optimal fixed test counts), p. 5"
+    relationship: "formalizes"
+    note: >-
+      The private preprint and its Lean supplement record the same project.
+      These two results formalize the known-size and unknown-size parts of
+      Theorem 4. Readers can check the model, statements and proofs in this
+      repository without access to the private sources.
+  - title: "The theory of queues with a single server"
+    authors: ["D. V. Lindley"]
+    type: "paper"
+    id: "https://doi.org/10.1017/S0305004100027638"
+    location: "Proceedings of the Cambridge Philosophical Society 48 (1952), 277–289"
+    relationship: "background"
+    note: "The workload update uses Lindley's recursion, restarted at every position."
+  - title: "Higher degree stop-loss transforms and stochastic orders — (I) Theory"
+    authors: ["Werner Hürlimann"]
+    type: "paper"
+    id: "https://doi.org/10.1007/BF02808836"
+    location: "Blätter der DGVFM 24 (2000), 449–463"
+    relationship: "background"
+    note: >-
+      The one-event response after subtracting the accumulated score is
+      a sum of squared positive parts, related to a second-degree stop-loss
+      transform. Here the accumulated score and the multiplicities are unknown.
+  - title: "Notes on Equivalence and Minimization of Weighted Automata"
+    authors: ["Stefan Kiefer"]
+    type: "paper"
+    id: "https://arxiv.org/abs/2009.01217"
+    location: "arXiv:2009.01217 (2020), p. 2"
+    relationship: "background"
+    note: >-
+      The Hankel matrix perspective organizes scores by histories and
+      continuations. Here the history length is fixed and the continuation
+      alphabet consists of all integers.
+  - title: "Ensemble Observability of Linear Systems"
+    authors: ["Shen Zeng", "Steffen Waldherr", "Christian Ebenbauer", "Frank Allgöwer"]
+    type: "paper"
+    id: "https://arxiv.org/abs/1507.01841"
+    location: "arXiv:1507.01841 (2015)"
+    relationship: "background"
+    note: >-
+      A comparison with reconstruction from population outputs. Each test
+      here reports a single integer and the target is the future score
+      function of a deterministic reflected system.
+
+related_formalizations:
+  - id: "https://github.com/SalienceCassandra/reflected-queues"
+    relationship: "adapts"
+    note: >-
+      The private Lean 4.19.0 project contains both declarations in
+      Proof/Upper.lean and the uniform lower bounds in Proof/Lower.lean.
+      The Lean 4.37.1 port uses the module system, updated Mathlib names
+      and revised tactics. This edition separates the statements from the
+      proofs for comparison and includes the substantive development.
+
+status:
+  scope: >-
+    The tests depend only on n and must work for arbitrary multiplicities.
+    In the known-size case the decoder compares populations of equal size.
+    The unknown-size case allows different sizes. The empty continuation
+    returns the current score and counts as a test if used. Equal future
+    scores need not identify individual histories. The results leave open
+    adaptive selection, measurement noise and bounds for a single prescribed
+    population size. They make no claim about runtime or historical priority.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "Elastic.Fixed.optimalKnown"
+      file: "Solution.lean"
+      sorry_count: 0
+    - declaration: "Elastic.Fixed.optimalUnknown"
+      file: "Solution.lean"
+      sorry_count: 0
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI ChatGPT", "OpenAI Codex"]
+      framework: "ChatGPT and Codex"
+      tool_setup: "Mathematical development, Lean 4.19.0, Mathlib, computational examples, literature search and writing."
+      prompting_notes: "Explore cancellation, one-event reconstruction and how many fixed tests are necessary."
+    - method: "agent"
+      models: ["OpenAI GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.37.1, Lake, Mathlib, source comparison, literature checks and preparation of the submission."
+      prompting_notes: "Port the results and separate the fixed-test statements from their proofs for Palomar."
+  notes: >-
+    Cassandra Gustafson directed the research in natural language and
+    selected the questions to pursue. AI systems developed the mathematical
+    arguments and generated the formal statements, proofs, code and
+    exposition. The earlier record does not identify every model revision.
+
+fidelity:
+  divergences: >-
+    No known change to the two minimum-count claims of Theorem 4. The Lean
+    lower bound uses integer linear independence and splits signed relations
+    into pairs of populations. The determinant evaluation, the cases n < 2,
+    the general charge extension and the separate signed-balance model are
+    outside the selected claims.
+
+review:
+  status: "unchecked"
+  notes: >-
+    No independent human verification or separate peer review. Development
+    checks included a local Lean 4.37.1 build of the port and inspection of
+    the axiom dependencies of both selected results.
+
+alignment:
+  namespace: "Elastic.Fixed"
+  statements:
+    - source: "One-event reconstruction and collective cancellation in reflected queues, §5, Theorem 4, supplied size"
+      lean: "Elastic.Fixed.optimalKnown"
+      module: "Solution"
+      status: "proved"
+      note: "The n + 1 one-event tests use increments 0, −1, …, −n. Every complete fixed family has at least n + 1 members."
+    - source: "One-event reconstruction and collective cancellation in reflected queues, §5, Theorem 4, unknown size"
+      lean: "Elastic.Fixed.optimalUnknown"
+      module: "Solution"
+      status: "proved"
+      note: "Adding the one-event test with increment 1 gives a complete family. Every complete fixed family has at least n + 2 members."
+
+acknowledgements: "Lean and Mathlib developers, Palomar template maintainers and the AI tools disclosed above."
